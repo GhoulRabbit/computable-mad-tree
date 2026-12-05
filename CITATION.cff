@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this preprint when referring to the result."
+title: "A computable tree whose computable paths form a maximal almost disjoint family"
+type: generic
+authors:
+  - family-names: "Nie"
+    given-names: "Zirun"
+date-released: "2026-12-05"
+version: "1.0"
+repository-code: "https://github.com/GhoulRabbit/computable-mad-tree"

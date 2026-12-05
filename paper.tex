@@ -1,0 +1,278 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[hmargin=26mm,top=23mm,bottom=24mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,fontspec,unicode-math,microtype,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setmainfont{Times New Roman}
+\setmathfont{texgyretermes-math.otf}
+\setlength{\parskip}{6bp}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{2em}
+\widowpenalty=6500 \clubpenalty=6500 \raggedbottom
+\numberwithin{equation}{section}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\proj}[1]{\lvert #1\rangle\langle #1\rvert}
+\newcommand{\Nat}{\mathbb N}
+\newcommand{\Rec}{\mathrm{Rec}}
+\newcommand{\Cantor}{2^{\Nat}}
+\newcommand{\pair}[2]{\langle #1,#2\rangle}
+\newcommand{\Nw}{\mathcal N}
+\newcommand{\Ba}{\mathcal B}
+\newcommand{\papertitle}[1]{\begin{center}
+{\fontsize{20bp}{24bp}\selectfont\bfseries #1\par}
+\vspace{5pt}{\large Zirun Nie\par}{\small Qiuzhen College, Tsinghua University\par}
+\par{\small 5 December 2026}\end{center}}
+\hypersetup{pdftitle={A computable tree whose computable paths form a maximal almost disjoint family},pdfauthor={Zirun Nie},pdfkeywords={MAD family of computable sets, McDonald Question 5.3, Nies Problem 2.3, computable binary tree, Pi01 class, PA degrees},bookmarksnumbered=true}
+\begin{document}
+\fontsize{12bp}{19bp}\selectfont
+\papertitle{A computable tree whose computable paths form a maximal almost disjoint family}
+\noindent\textbf{Abstract.}
+Can the computable paths through a computable binary tree constitute a maximal almost disjoint family among the computable sets? We answer Question~5.3 of McDonald and Problem~2.3 of Nies in the affirmative. We construct two closed classes for each row of a uniformly computably enumerable family. A path with a spurious positive membership claim must compute a binary diagonally noncomputable function. The genuine paths make opposite choices across pairs of coordinates, so together they retain everything that maximality needs. A finite-prefix construction assembles the rows into one tree and gives it degree spectrum exactly the computable degree together with all PA degrees.
+
+\smallskip\noindent\textit{Keywords.} Computability theory, maximal almost disjoint families, effectively closed classes, computable paths, PA degrees.
+
+\section{The question}
+
+Write $\Nat=\{0,1,\ldots\}$ and identify a subset of $\Nat$ with its
+characteristic sequence in Cantor space $\Cantor$. Write $\Rec$ for the
+computable sequences. An infinite family of infinite computable sets is
+\emph{maximal almost disjoint among the computable sets} if its distinct
+members meet in finite sets and every infinite computable set meets at
+least one member in an infinite set. We abbreviate this property by MAD
+relative to $\Rec$. A class is \emph{effectively closed}, or $\Pi^0_1$,
+if its complement is a computably enumerable union of cylinders
+$[\sigma]=\{X:\sigma\text{ is a prefix of }X\}$.
+
+McDonald asked whether such a MAD family can be the computable part of an
+effectively closed class \cite[Question~5.3]{mcdonald}. The same question
+appears in Nies's section of the Tianyuan workshop collection
+\cite[Problem~2.3]{workshop}. We take the test set $R$ in Question~5.3
+to be infinite, as required by the MAD formulation in Problem~2.3.
+Both almost disjointness and maximality concern the computable members.
+
+\begin{theorem}\label{main}
+There is an effectively closed class $C\subseteq\Cantor$ such that
+$C\cap\Rec$ is infinite and MAD relative to $\Rec$. Equivalently,
+$C$ is the set of paths of a computable binary tree with this property.
+\end{theorem}
+
+We use Theorem~5.1 of Lempp, Miller, Nies and Soskova
+\cite{lmns}. It supplies a uniformly c.e.\ sequence $(A_e)_{e\in\Nat}$
+of individually decidable infinite sets forming a MAD family relative to
+$\Rec$. We use only the common enumeration and the individual deciders.
+
+Here is the difficulty with putting a row on a path. Its enumeration can
+force every true member to appear. A path might also claim an extra member.
+We attach a binary sequence to every such positive claim. An indefinitely
+unconfirmed claim forces that sequence to compute a binary diagonally
+noncomputable function. A true claim is released from this requirement
+as soon as it is confirmed. The sequences recording these claims must
+themselves be stored without sacrificing maximality.
+
+
+\subsection{Why individual decision procedures matter}
+
+A family like $(A_e)$ has an enumeration algorithm for all positive membership facts $(e,n)$; for each fixed $e$ it also has a decision procedure for $A_e$. The latter procedures do not come with a uniform algorithm in $e$. The following diagonal argument explains exactly why.
+
+\begin{proposition}\label{diag}
+An infinite, uniformly decidable sequence of pairwise almost disjoint infinite sets cannot be MAD relative to $\Rec$.
+\end{proposition}
+\begin{proof}
+Choose $x_e>x_{e-1}$ in $A_e\setminus\bigcup_{j<e}A_j$, beginning with any element of $A_0$. At stage $e$ the excluded part of $A_e$ is a finite union of finite intersections. Uniform decidability makes the search effective. The range $R$ of this strictly increasing sequence is computable: on input $n$ run the sequence until an entry reaches or passes $n$. For fixed $j$, every $x_e$ with $e>j$ avoids $A_j$, so $R\cap A_j$ is finite. The infinite computable set $R$ witnesses the claim.
+\end{proof}
+
+An effectively closed class is a plausible replacement for a uniform list precisely because finding all of its computable paths is a global task. The construction below uses only positive information about the rows to write down the forbidden finite patterns. Individual decidability enters later, when identifying which paths are computable.
+
+\section{Two selectors for a single row}
+
+Fix a standard enumeration $(\varphi_i)$ of the partial computable
+functions and a computable pairing bijection $\pair{\cdot}{\cdot}:
+\Nat^2\to\Nat$. Define $K_s\subseteq\Cantor$ by forbidding $Z(i)=b$
+whenever $i<s$ and the computation $\varphi_i(i)$ returns
+$b\in\{0,1\}$ within $s$ steps. The $K_s$ are nested nonempty clopen
+classes with uniformly computable descriptions. Fix uniformly computable
+$z_s\in K_s$ by assigning each constrained bit its required value and
+setting every free bit to zero. The intersection $K=\bigcap_s K_s$ is
+nonempty and has no computable member. Indeed, a computable
+$Z:\Nat\to\{0,1\}$ has an index $i$ computing itself and would have to
+disagree with $\varphi_i(i)$ at $i$.
+
+\begin{lemma}\label{local}
+Uniformly from an enumeration of an infinite c.e.\ set $A$, one can give
+two effectively closed classes $P^0(A),P^1(A)$. If $A$ is computable,
+each $P^h(A)$ has exactly one computable point $X^h$. On every pair
+$\{2n,2n+1\}$ with $n\in A$, $X^0$ and $X^1$ choose opposite elements.
+On a pair with $n\notin A$, both are empty. Every other point of either
+class computes a member of $K$ when $A$ is computable.
+\end{lemma}
+
+\begin{proof}
+From the enumeration choose a strictly increasing sequence
+$d_0,d_1,\ldots$ in $A$, searching at each step for an enumerated
+element larger than its predecessor. Its range is uniformly decidable:
+compute entries until the current one is at least the query. We use the
+pairs above these known members to store information.
+
+Fix $h\in\{0,1\}$. Require of a path $X$ that each pair contains at most
+one chosen element. Let $b_n$ be its presence bit, equal to
+$X(2n)\lor X(2n+1)$. On an occupied pair, $u_n=X(2n+1)$ records
+which of the two positions was chosen. On an occupied pair off the
+range of $d$, require $u_n=h$. The pairs above $d_j$ will all be
+occupied because $d_j\in A$. Decode one sequence for each $n$ by
+\[
+             Y_n(\ell)=X(2d_{\pair{n}{\ell}}+1)\mathbin{\oplus}h ,
+\]
+where $\oplus$ is addition modulo two. Every stored bit has exactly
+one designated position. Impose these additional conditions:
+\begin{enumerate}
+\item If $b_n=0$, then $Y_n$ is the constant zero sequence.
+\item At each stage $s$ for which $n$ has not yet appeared in $A$,
+      require $b_n=1\ \Longrightarrow\ Y_n\in K_s$.
+\item If $n$ first appears at stage $s$, require $b_n=1$ and $Y_n=z_s$.
+\end{enumerate}
+These conditions define $P^h(A)$. A forbidden pair, a wrong ordinary
+orientation, or a disagreement with a prescribed bit has a finite
+witness. At stage $s$, membership in $K_s$ uses finitely many bits, all
+at computably obtainable positions. After entry one can enumerate all
+disagreements with $z_s$. This enumerates the complement uniformly.
+The stage-of-entry prescription is consistent with all earlier checks
+because $z_s\in K_s\subseteq K_r$ for $r<s$.
+
+Suppose now that $A$ is computable. Set $b_n$ to its characteristic
+function. For $n\notin A$ take $Y_n=0^\omega$. For $n\in A$ wait for
+its entry stage $s$ and take $Y_n=z_s$. Using a decision procedure for
+this particular $A$, all of these bits are computable uniformly in
+$(n,\ell)$. They specify a single path: on occupied ordinary pairs use
+orientation $h$, and on the designated pairs use the corresponding
+$Y_n(\ell)\oplus h$. Nothing is stored on an empty pair. The two values
+of $h$ give opposite orientations everywhere on $A$.
+
+Conversely, a path containing a pair above some $n\notin A$ computes
+$Y_n\in\bigcap_s K_s$ by the second condition. A computable path has no
+such extra pair. The third condition forces all pairs above $A$ to be
+occupied. With these presence bits fixed, conditions 1 and 3 determine
+every $Y_n$, so all orientations are fixed. This proves uniqueness and
+the claimed lower bound on the degrees of the other paths.
+\end{proof}
+
+
+\subsection{Exactly what the selector remembers}
+The construction of a genuine path makes sense even when $A$ is an infinite c.e.\ set of nonzero degree. This yields a separation between information carried by the row and information forced by an incorrect guess.
+
+\begin{proposition}\label{degrees-row}
+For every infinite c.e.\ $A$ and each $h$, there is a unique point $X^h_A\in P^h(A)$ whose occupied pair indices are exactly $A$. It has degree $\deg_T(A)$. Any other point of $P^h(A)$ computes a binary diagonally noncomputable function.
+\end{proposition}
+\begin{proof}
+With an $A$-oracle, decide the presence of each pair. For a positive answer wait for entry in the fixed enumeration, then use its stage to read the prescribed bits. For a negative answer read the constant zero column. This computes the entire genuine path, because the carrier range is decidable and the pairing is invertible. In the other direction $A(n)=X^h_A(2n)\lor X^h_A(2n+1)$. Uniqueness follows from the orientation rules. Every other path has an occupied pair over a fixed $n\notin A$, and reading its $n$th column gives a member of $K$.
+\end{proof}
+For example, suppose $n$ enters only after stage $s$. Before entry, a positive claim at $n$ has to admit all the diagonal restrictions visible so far. At entry, its column is frozen to a computable sequence satisfying every earlier restriction. By contrast, if $n$ never enters, there is no stage when that column is released. This difference in quantifiers is the reason that wrong guesses disappear from the computable part while the class itself stays closed.
+
+\section{A single closed class and maximality}
+
+We assemble the rows while keeping their original coordinates. Let $T$
+contain the finite binary strings $\sigma$ obeying the
+stage-$|\sigma|$ restrictions of $K_{|\sigma|}$ on their bits.
+This is a computable tree and $[T]=K$. The minimal strings outside $T$
+form a computable prefix-free set. There are infinitely many: if there
+were only finitely many, $K$ would be a nonempty clopen set and would
+contain a computable sequence. List these strings in length-lexicographic
+order as $\tau_0,\tau_1,\ldots$. Every real outside $K$ has exactly one
+of these prefixes.
+
+Let $r_\tau$ overwrite the first $|\tau|$ bits of a real by $\tau$ and
+keep all later bits in their original positions. If $P$ is effectively
+closed, so is $r_\tau(P)$, uniformly. Indeed, for $X=\tau\,^\frown Z$
+to be outside this image, each of the finitely many candidates
+$\sigma\,^\frown Z$, $|\sigma|=|\tau|$, must fall outside $P$. These
+finitely many open conditions can all be checked in parallel. Moreover,
+a real and each of its preimages under $r_\tau$ differ only finitely,
+so they have the same Turing degree.
+
+Apply Lemma~\ref{local} to the c.e.\ rows of \cite{lmns} and put
+\[
+ C=K\ \cup\ \bigcup_{e\in\Nat}r_{\tau_e}
+           \big(P^0(A_e)\cup P^1(A_e)\big).
+\]
+The complement of $C$ is the union, over $e$, of the portion of
+$[\tau_e]$ outside the corresponding closed image. These open sets are
+uniformly c.e., so $C$ is effectively closed. This also gives the promised
+computable tree: at length $s$ retain a string if none of its prefixes
+has been enumerated into the description of the open complement by stage
+$s$. The retained strings are prefix closed and their infinite paths
+are exactly $C$.
+
+Since $K$ has no computable point, the computable paths are exactly the
+two overwritten selectors for each $e$. Call them $B_e^0,B_e^1$.
+For a set $A$ put $\widehat A=\{2n+j:n\in A,\ j<2\}$.
+Each selector is infinite. Up to the finitely many overwritten bits,
+$B_e^0$ and $B_e^1$ are disjoint and their union is $\widehat A_e$.
+For distinct $e,f$, the two double sets meet in
+$\widehat{A_e\cap A_f}$, which is finite. The new family is therefore
+infinite and pairwise almost disjoint.
+
+Finally, given an infinite computable set $R$, project it onto the pair
+indices:
+\[
+             S=\{n:2n\in R\ \text{or}\ 2n+1\in R\}.
+\]
+The two-point fibers make $S$ both infinite and computable. Some
+$A_e\cap S$ is infinite by maximality of the original rows. Hence
+$R\cap\widehat A_e$ is infinite. After ignoring the finite prefix,
+$B_e^0$ and $B_e^1$ cover this intersection between them, so one meets
+$R$ infinitely. This proves Theorem~\ref{main}. \hfill$\square$
+
+\section{The degrees of the remaining paths}
+A PA degree can equivalently be defined as a Turing degree that computes
+a binary diagonally noncomputable function, that is, a member of $K$ \cite{hs}.
+Every noncomputable point of $C$ has PA degree. Inside $K$ this follows
+from the definition. Inside an exit cylinder, apply the last assertion
+of Lemma~\ref{local} to a preimage and use invariance under finite change.
+The offending pair index in that lemma is allowed as a program constant;
+the assertion concerns Turing degrees.
+
+Every PA degree also occurs. Given a representative $D$ of that degree,
+take $g\in K$ with $g\le_T D$. By padding a nowhere-defined program,
+choose a computable strictly increasing list of indices $i_j$ whose
+diagonal computations diverge. Change $g(i_j)$ to $D(j)$ for all $j$.
+The resulting real still belongs to $K$, is computable from $D$, and
+computes $D$ by reading the designated bits. Thus the degree spectrum of
+$C$ is exactly the computable degree together with the PA degrees.
+
+
+\begin{corollary}\label{strong-tests}
+Every infinite c.e.\ set meets one of the computable paths of the resulting tree infinitely often.
+\end{corollary}
+\begin{proof}
+An infinite c.e.\ set contains an infinite computable subset: read its enumeration, keeping an entry precisely when it exceeds the last one kept. The selected sequence is increasing and unbounded, so its range is computable. Apply Theorem~\ref{main} to that range.
+\end{proof}
+
+The corollary concerns a larger class of \emph{test sets}. It leaves the family of paths itself exactly as in Theorem~\ref{main}. Similarly, the spectrum statement concerns the degrees of all paths; it gives no pairwise-intersection requirement on the noncomputable paths. These distinctions matter when the same construction is used with other notions of maximality.
+
+\section*{Contributions}
+I chose computability theory as a direction for this project and asked that the result be tied to a question stated in the literature. I directed the comparison of the problem formulations, asked how the claims in the paper address their intended scope, and set the editorial and typographic requirements. Astra (OpenAI) developed the two-selector construction, the degree-spectrum and maximality arguments, and helped write and typeset the paper.
+
+\begin{thebibliography}{9}\raggedright
+\bibitem{mcdonald} L. McDonald, \emph{Maximal eventually different families of
+computable functions}, Question~5.3 (2026).
+\href{https://arxiv.org/abs/2607.17512}{arXiv:2607.17512}.
+\bibitem{workshop} G. Barmpalias et al., \emph{Open problems in
+mathematical logic}, 2026 Tianyuan Workshop on Definability and
+Computation, A. Nies, Problem~2.3 (2026).
+\href{https://arxiv.org/abs/2608.26628}{arXiv:2608.26628}.
+\bibitem{lmns} S. Lempp, J. S. Miller, A. Nies and M. I. Soskova,
+Maximal towers and ultrafilter bases in computability theory,
+\emph{J. Symbolic Logic} \textbf{88} (2023), 1170--1190, Theorem~5.1.
+\href{https://doi.org/10.1017/jsl.2022.60}{doi:10.1017/jsl.2022.60}.
+\bibitem{hs} D. R. Hirschfeldt, \emph{Slicing the Truth: On the Computable and Reverse Mathematics of Combinatorial Principles}, Lecture Notes Series, Institute for Mathematical Sciences, National University of Singapore, vol.~28 (2015). \href{https://www.math.uchicago.edu/~drh/Papers/Papers/rm.pdf}{Author's manuscript}, section on PA degrees.
+\end{thebibliography}
+\end{document}
+
