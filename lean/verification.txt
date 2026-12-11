@@ -1,0 +1,43 @@
+Lean (version 4.19.0, x86_64-w64-windows-gnu, commit 6caaee842e94, Release)
+All local modules rebuilt in an empty object directory.
+Dependency and toolchain pins are in lakefile.toml and lean-toolchain.
+Compiler option: -DwarningAsError=true
+
+MadBits.lean  SHA-256 e626efb9bdf0ed87a6e45a71bfdc41ff04e3fb64363b3a3e90d6be79244f79bb
+  TreeMAD.computable_chosen [Classical.choice, Quot.sound, propext]
+  TreeMAD.stored_chosen [Classical.choice, Quot.sound, propext]
+MadClosed.lean  SHA-256 bec95c0e2ea2a1669bf608ad884301880bf16f4d910655699c9b3380d731981d
+  TreeMAD.Effective.tree [Classical.choice, Quot.sound, propext]
+MadCore.lean  SHA-256 f55b6b089d64c1125e748ab5f1b9b2b74aceeafbce31cc431ea316743447be10
+  TreeMAD.program [Classical.choice, Quot.sound, propext]
+  TreeMAD.diagonal [Classical.choice, Quot.sound, propext]
+MadEntry.lean  SHA-256 ec133314382475a823a296aba09450b1234f4879450424a573d6dbb5b4413865
+  TreeMAD.pAnn [Classical.choice, Quot.sound, propext]
+  TreeMAD.computable_row [Classical.choice, Quot.sound, propext]
+  TreeMAD.computable_entry [Classical.choice, Quot.sound, propext]
+MadMaximal.lean  SHA-256 6a379be1efa98eddafba4cda43159b7d2f6b0e80669881d1baef61b4f57c3cff
+  TreeMAD.intended_infinite [Classical.choice, Quot.sound, propext]
+  TreeMAD.intended_apart [Classical.choice, Quot.sound, propext]
+  TreeMAD.intended_maximal [Classical.choice, Quot.sound, propext]
+MadRows.lean  SHA-256 31c07cde920d0d89e5ee7bb1d857dafa944c4c885d9d0f3d1c84c3ed1ba9e05b
+  TreeMAD.pBook [Classical.choice, Quot.sound, propext]
+  TreeMAD.apart [Classical.choice, Quot.sound, propext]
+  TreeMAD.covers_ce [Classical.choice, Quot.sound, propext]
+  TreeMAD.row_large [Classical.choice, Quot.sound, propext]
+MadRules.lean  SHA-256 503e80d23eda78205bd69c2010dbd028a4434bf880413b8439677c577c0147c2
+  TreeMAD.effective_forest [Classical.choice, Quot.sound, propext]
+  TreeMAD.forest_tree [Classical.choice, Quot.sound, propext]
+MadSelector.lean  SHA-256 b9510a41b60ffff215c15c2d4e2583f5c6a6620e2aaa0362b34193f9a0e325df
+  TreeMAD.forest_classify [Classical.choice, Quot.sound, propext]
+  TreeMAD.chosen_branch [Classical.choice, Quot.sound, propext]
+MadSpectrum.lean  SHA-256 79132690f7f5eb6d2b35a3e95803e0163cec291b72aa17e7c7dd693126712ae3
+  TreeMAD.dnc_iff [Classical.choice, Quot.sound, propext]
+  TreeMAD.read_dnc [Classical.choice, Quot.sound, propext]
+  TreeMAD.realize [Classical.choice, Quot.sound, propext]
+  TreeMAD.no_decider [Classical.choice, Quot.sound, propext]
+MadTree.lean  SHA-256 61524a862acc94c9a9dda59d54c1d91e37949382eacb9fed77c3cd5aebf1bc8e
+  TreeMAD.strong_tree [Classical.choice, Quot.sound, propext]
+  TreeMAD.McDonaldNies [Classical.choice, Quot.sound, propext]
+
+10 local modules passed.
+Exit status 0.
