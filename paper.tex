@@ -30,7 +30,7 @@
 \newcommand{\papertitle}[1]{\begin{center}
 {\fontsize{20bp}{24bp}\selectfont\bfseries #1\par}
 \vspace{5pt}{\large Zirun Nie\par}{\small Qiuzhen College, Tsinghua University\par}
-\par{\small Version 3, 15 December 2026\quad (first posted 5 December 2026)}\end{center}}
+\par{\small Version 3.1, 15 December 2026\quad (first posted 5 December 2026)}\end{center}}
 \hypersetup{pdftitle={A computable tree whose computable paths form a maximal almost disjoint family},pdfauthor={Zirun Nie},pdfkeywords={MAD family of computable sets, McDonald Question 5.3, Nies Problem 2.3, computable binary tree, effective closed sets, finite tests, PA degrees, Martin-Löf randomness},bookmarksnumbered=true}
 \newcommand{\res}{\mathbin{\upharpoonright}}
 \begin{document}
@@ -465,11 +465,13 @@ For Theorem~\ref{main}, let $U$ contain a word $\sigma$ of length $s$ just when 
 
 \subsection{Formal verification}
 
-The \href{https://github.com/GhoulRabbit/computable-mad-tree/tree/v3.0/lean}{Lean sources and build record} prove the binary diagonal construction from program codes. The declaration \texttt{TreeMAD.McDonaldNies} gives the computable-tree assertion. The declaration \texttt{TreeMAD.strong\_tree} gives maximality for \texttt{REPred} test sets, single-query extraction of a binary diagonally noncomputable function and a four-track coding path for every such function and every data sequence. The tree carries both a primitive recursiveness proof for its test on binary lists and a proof of prefix closure. The translation of these reductions into the terminology of PA degrees and the extension to arbitrary $K$ in Theorem~\ref{general} are proved here in prose. The finite-test results of Theorems~\ref{unbounded85}--\ref{converse85} and the assertions about listings are separate mathematical proofs.
+The \href{https://github.com/GhoulRabbit/computable-mad-tree/tree/v3.1/lean}{Lean development} proves the binary diagonal case from program codes. The declaration \texttt{TreeMAD.McDonaldNies} includes primitive recursiveness and prefix closure of the tree. The stronger \texttt{TreeMAD.strong\_tree} gives maximality for \texttt{REPred} tests, single-query extraction of a binary diagonally noncomputable function and four-track coding for each such function and each data sequence. The PA degree interpretation and the generalization to arbitrary $K$ in Theorem~\ref{general} are proved in prose. 
+
+The first assertion of Theorem~\ref{converse85} is formalized as \texttt{Missed.finite\_test\_obstruction}. The proof searches for a level $N(k)$ at which no $2k$ nodes cover $[k,N(k))$. It takes all nonempty subsets of this interval missed at some point by every $k$-tuple of nodes at that level. To avoid a prescribed $k$-tuple of paths, take the remainder of the interval after removing their union. A cover of this remainder by $k$ nodes would give the forbidden cover by $2k$ nodes. The bound $g(a)=\max(\{1\}\cup\{N(k):k\le a\})$ works at every element $a$ of an accepted test. Section~\ref{neg85} gives the separate proof for successive blocks of small total weight. Theorems~\ref{unbounded85} and~\ref{positive85} and the assertions about listings are also proved in prose.
 
 \Needspace{9\baselineskip}
 \section*{Acknowledgment}
-I chose computability theory as a research direction, asked for a problem in the literature and requested a proof check from the definitions. Astra (OpenAI) developed the two-selector argument and the degree analysis. For the second version Astra devised the reserved-column construction, the four-track presentation and the extension to general special classes, wrote the Lean proofs and ran the checks. I encouraged returning to the restrictions left by the earlier proofs. For this version Astra developed the two finite-test constructions, the compactness obstruction and the analysis of listings, checked the arguments and wrote the revised manuscript.
+I chose computability theory, asked for an open problem and a proof check from first principles, and encouraged a return to the restrictions in the earlier results. Astra (OpenAI) developed the constructions and degree calculations, wrote the proofs and manuscript, and checked the arguments. Astra wrote and verified the Lean proofs of the binary case in version 2 and of the first assertion of Theorem~\ref{converse85} in version 3.1.
 
 \begin{thebibliography}{9}\raggedright
 \bibitem{mcdonald} L. McDonald, \emph{Maximal eventually different families of

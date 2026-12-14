@@ -6,6 +6,9 @@ Compiler option: -DwarningAsError=true
 MadBits.lean  SHA-256 e626efb9bdf0ed87a6e45a71bfdc41ff04e3fb64363b3a3e90d6be79244f79bb
   TreeMAD.computable_chosen [Classical.choice, Quot.sound, propext]
   TreeMAD.stored_chosen [Classical.choice, Quot.sound, propext]
+MadBlocks.lean  SHA-256 2671878d769fea337d32824d9eb556346692ca07a54cccab3239163be6abdef6
+  Missed.certificate_exists [Classical.choice, Quot.sound, propext]
+  Missed.remainder [Classical.choice, Quot.sound, propext]
 MadClosed.lean  SHA-256 bec95c0e2ea2a1669bf608ad884301880bf16f4d910655699c9b3380d731981d
   TreeMAD.Effective.tree [Classical.choice, Quot.sound, propext]
 MadCore.lean  SHA-256 f55b6b089d64c1125e748ab5f1b9b2b74aceeafbce31cc431ea316743447be10
@@ -15,10 +18,24 @@ MadEntry.lean  SHA-256 ec133314382475a823a296aba09450b1234f4879450424a573d6dbb5b
   TreeMAD.pAnn [Classical.choice, Quot.sound, propext]
   TreeMAD.computable_row [Classical.choice, Quot.sound, propext]
   TreeMAD.computable_entry [Classical.choice, Quot.sound, propext]
+MadIdealComparison.lean  SHA-256 a664a2a48e6d65391c3711e0313bd8607996266f0458c6ab99216841541dfd83
+  Missed.inIdeal_iff [Classical.choice, Quot.sound, propext]
+  Missed.no_cofinite_iff [Classical.choice, Quot.sound, propext]
+  Missed.min_bound [Classical.choice, Quot.sound, propext]
+  Missed.full_tree_check [Quot.sound, propext]
+  Missed.empty_tree_check []
+MadLevelSearch.lean  SHA-256 447dd6d48b23dd00f71cdbccf5c2216c2c2b22518e8eecc3ac571a7695b830bc
+  Missed.test_iff [Classical.choice, Quot.sound, propext]
+  Missed.test_comp [Classical.choice, Quot.sound, propext]
+  Missed.computable_levels [Classical.choice, Quot.sound, propext]
 MadMaximal.lean  SHA-256 6a379be1efa98eddafba4cda43159b7d2f6b0e80669881d1baef61b4f57c3cff
   TreeMAD.intended_infinite [Classical.choice, Quot.sound, propext]
   TreeMAD.intended_apart [Classical.choice, Quot.sound, propext]
   TreeMAD.intended_maximal [Classical.choice, Quot.sound, propext]
+MadObstruction.lean  SHA-256 e7618bf8c947b7933af8e62533c9c00bd1d973927e7ac69a1ab87a4beaa9b824
+  Missed.positive_family [Classical.choice, Quot.sound, propext]
+  Missed.few_subsets [Classical.choice, Quot.sound, propext]
+  Missed.finite_test_obstruction [Classical.choice, Quot.sound, propext]
 MadRows.lean  SHA-256 31c07cde920d0d89e5ee7bb1d857dafa944c4c885d9d0f3d1c84c3ed1ba9e05b
   TreeMAD.pBook [Classical.choice, Quot.sound, propext]
   TreeMAD.apart [Classical.choice, Quot.sound, propext]
@@ -27,6 +44,11 @@ MadRows.lean  SHA-256 31c07cde920d0d89e5ee7bb1d857dafa944c4c885d9d0f3d1c84c3ed1b
 MadRules.lean  SHA-256 503e80d23eda78205bd69c2010dbd028a4434bf880413b8439677c577c0147c2
   TreeMAD.effective_forest [Classical.choice, Quot.sound, propext]
   TreeMAD.forest_tree [Classical.choice, Quot.sound, propext]
+MadSearch.lean  SHA-256 6eb7222f1865fe70c2c28a12351c6ca172f8b15049233a61aa2bcf5aee7e738c
+  Missed.c_all [Classical.choice, Quot.sound, propext]
+  Missed.c_any [Classical.choice, Quot.sound, propext]
+  Missed.tuples_prim [Classical.choice, Quot.sound, propext]
+  Missed.c_witness [Classical.choice, Quot.sound, propext]
 MadSelector.lean  SHA-256 b9510a41b60ffff215c15c2d4e2583f5c6a6620e2aaa0362b34193f9a0e325df
   TreeMAD.forest_classify [Classical.choice, Quot.sound, propext]
   TreeMAD.chosen_branch [Classical.choice, Quot.sound, propext]
@@ -35,9 +57,14 @@ MadSpectrum.lean  SHA-256 79132690f7f5eb6d2b35a3e95803e0163cec291b72aa17e7c7dd69
   TreeMAD.read_dnc [Classical.choice, Quot.sound, propext]
   TreeMAD.realize [Classical.choice, Quot.sound, propext]
   TreeMAD.no_decider [Classical.choice, Quot.sound, propext]
+MadTestFamily.lean  SHA-256 32fa718ab0daf8408ec59086844430986de186f570e06ce1f19347a7c9a10a97
+  Missed.accepts_comp [Classical.choice, Quot.sound, propext]
+  Missed.accepts_iff [Classical.choice, Quot.sound, propext]
+  Missed.major_comp [Classical.choice, Quot.sound, propext]
+  Missed.family_bound [Classical.choice, Quot.sound, propext]
 MadTree.lean  SHA-256 61524a862acc94c9a9dda59d54c1d91e37949382eacb9fed77c3cd5aebf1bc8e
   TreeMAD.strong_tree [Classical.choice, Quot.sound, propext]
   TreeMAD.McDonaldNies [Classical.choice, Quot.sound, propext]
 
-10 local modules passed.
+16 local modules passed.
 Exit status 0.
