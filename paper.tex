@@ -30,27 +30,28 @@
 \newcommand{\papertitle}[1]{\begin{center}
 {\fontsize{20bp}{24bp}\selectfont\bfseries #1\par}
 \vspace{5pt}{\large Zirun Nie\par}{\small Qiuzhen College, Tsinghua University\par}
-\par{\small Version 2, 12 December 2026\quad (first posted 5 December 2026)}\end{center}}
-\hypersetup{pdftitle={A computable tree whose computable paths form a maximal almost disjoint family},pdfauthor={Zirun Nie},pdfkeywords={MAD family of computable sets, McDonald Question 5.3, Nies Problem 2.3, computable binary tree, Pi01 class, PA degrees},bookmarksnumbered=true}
+\par{\small Version 3, 15 December 2026\quad (first posted 5 December 2026)}\end{center}}
+\hypersetup{pdftitle={A computable tree whose computable paths form a maximal almost disjoint family},pdfauthor={Zirun Nie},pdfkeywords={MAD family of computable sets, McDonald Question 5.3, Nies Problem 2.3, computable binary tree, effective closed sets, finite tests, PA degrees, Martin-Löf randomness},bookmarksnumbered=true}
+\newcommand{\res}{\mathbin{\upharpoonright}}
 \begin{document}
 \fontsize{12bp}{19bp}\selectfont
 \papertitle{A computable tree whose computable paths form a maximal almost disjoint family}
 \noindent\textbf{Abstract.}
-We construct a primitive recursive binary tree whose computable paths form an infinite maximal almost disjoint family among the computable sets. Every infinite computably enumerable set meets a computable path infinitely often. This answers the question of McDonald and Nies in its maximal almost disjoint formulation. The construction gives each row a decidable column for recording evidence. A false claim of membership forces the path to solve a fixed problem with no computable solution. Two complementary choices of the recording bits preserve maximality. We obtain degree spectrum exactly the computable degree together with the PA degrees, and more generally can prescribe the upward closure of the degrees of any nonempty effectively closed class without computable members as the nonzero spectrum. A Lean formalization constructs the tree in the binary diagonal case, including the initial family of rows.
+Answering McDonald and Nies, we construct a primitive recursive tree whose computable paths form an infinite maximal almost disjoint family among computable sets. For each uniformly enumerable sequence of positive families of finite sets, some computable path contains infinitely many sets from each family. Requiring all paths to be almost disjoint changes the quantifiers. We can build a tree for any prescribed effectively closed class of finite tests, using Pták's lemma to assign costs to a prefix code. Conversely, every computable tree whose paths form an infinite almost disjoint family admits a computable sequence of successive blocks defeating even finite unions of paths.
 
 \section{The computable trace}
 
-An enumerator can tell us when an element has entered a set. What should a path through a binary tree have to show when it claims a membership that the enumerator has yet to confirm? A deadline would discard valid claims. Allowing unlimited time would admit spurious ones. We ask the path to keep producing bits of a solution to a second problem while it waits. The difficulty is that those very bits become part of the set whose intersections we need to control.
+An infinite computable set can be viewed as a list of singleton tests. To meet the set infinitely often is to pass infinitely many of those tests. What if a test asks for two points at once? Even partitioning the whole set between two paths need not help: each path might receive exactly one point of every pair.
 
 Write $\Nat=\{0,1,\ldots\}$ and identify subsets of $\Nat$ with their characteristic sequences in $\Cantor$. Let $\Rec$ be the set of computable sequences. The \emph{computable trace} of a tree $T\subseteq 2^{<\Nat}$ is $[T]\cap\Rec$, where $[T]$ is the set of infinite paths. A family of infinite sets is \emph{almost disjoint} if any two distinct members have finite intersection. It is \emph{MAD relative to $\Rec$} if it is almost disjoint, consists of computable sets, and every infinite computable set meets one of its members infinitely often.
 
-McDonald \cite[Question~5.3]{mcdonald} asks for such a trace of an effectively closed class. The question as printed quantifies over all computable test sets $R$. Of course finite $R$ must be excluded. Nies \cite[Problem~2.3]{workshop} asks for the infinite MAD family formulation.
+McDonald \cite[Question~5.3]{mcdonald} asks for such a trace, reading the test sets $R$ there as infinite. Nies \cite[Problem~2.3]{workshop} gives the infinite MAD family formulation.
 
 \begin{theorem}\label{main}
 There is a primitive recursive binary tree $T$ with infinite computable trace MAD relative to $\Rec$. In fact, for every infinite computably enumerable set $R$ there exists $X\in[T]\cap\Rec$ such that $R\cap X$ is infinite. The degrees of the paths through $T$ are exactly $\mathbf 0$ and the PA degrees.
 \end{theorem}
 
-The stronger test-set statement also follows from the existence of an infinite computable subset of any infinite computably enumerable (c.e.) set. We prove it directly. The noncomputable paths need not be almost disjoint. The freedom to choose them gives a more general conclusion. For $K\subseteq\Cantor$ let
+The assertion about computably enumerable (c.e.) sets also follows by taking infinite computable subsets. In a construction with this trace property we can prescribe a wide range of spectra. For $K\subseteq\Cantor$ let
 \[
  \mathcal U(K)=\{\deg_T(D):(\exists Z\in K)\ Z\le_T D\}.
 \]
@@ -60,9 +61,293 @@ An effectively closed class is the set of paths through a computable binary tree
 For each special effectively closed class $K$ there is a primitive recursive binary tree with the same intersection properties as in Theorem~\ref{main} and degree spectrum $\{\mathbf 0\}\cup\mathcal U(K)$. Every noncomputable path yields a member of $K$ by reading one computably specified bit per output bit and, possibly, complementing all the bits. The choice of the reading procedure may depend on the path.
 \end{theorem}
 
-Take $K$ to be the class of binary diagonally noncomputable functions to obtain Theorem~\ref{main}. We give the details of this specialization in Section~\ref{degrees}. Its proof in Lean includes a construction of the underlying rows and an explicit algorithm for deciding the tree.
+The binary diagonal class gives Theorem~\ref{main} from Theorem~\ref{general}. We include a direct construction in Sections~\ref{rows85}--\ref{degrees} for which the central assertions of Theorem~\ref{main} have also been checked in Lean. We now give two stronger results, distinguished by which paths must have finite intersections.
 
-\section{Rows with a reserved column}
+\subsection{From singletons to finite sets}
+
+For a family $\mathcal A$ of sets write
+\[
+ \mathcal I(\mathcal A)=\{B\subseteq\Nat:(\exists\mathcal F\subseteq\mathcal A
+        \text{ finite})\ B\setminus\bigcup\mathcal F\text{ is finite}\}.
+\]
+A \emph{test} is a nonempty finite subset of $\Nat$. A family $\mathcal H$ of tests is \emph{positive} for an ideal $\mathcal I$ if every $B\in\mathcal I$ is disjoint from some $s\in\mathcal H$. A set $X$ \emph{captures} a sequence $(\mathcal H_j)_{j\in\Nat}$ if there are pairwise disjoint tests $s_{j,n}$, for all $j,n\in\Nat$, with $s_{j,n}\in\mathcal H_j$ and $s_{j,n}\subseteq X$. We use standard finite-set codes. A sequence is uniformly c.e.\ if the pairs $(j,s)$ with $s\in\mathcal H_j$ form a c.e.\ set.
+
+This is an effective variant of a question about ideals. The Shelah--Steprāns property asks that every positive family of finite sets have an infinite subfamily whose union belongs to the ideal \cite[Definition~3.1]{bghr}. Here we restrict the input to effective families and ask a single generator to work for a whole sequence. Uniformity matters. If we list the trace in an arbitrary order and take the singletons outside each listed member, we get a sequence of individually computable positive families. No trace member can capture its own family.
+
+\begin{theorem}\label{unbounded85}
+For each special effectively closed $K$, there is a primitive recursive binary tree $T$ satisfying Theorem~\ref{general} with the following additional properties. Its trace $\mathcal A$ consists exactly of the isolated paths. Every uniformly c.e.\ sequence of families positive for $\mathcal I(\mathcal A)$ is captured by infinitely many members of $\mathcal A$. Two paths cover $\Nat$.
+\end{theorem}
+
+Why does the construction cover all the integers with two paths? If every finite union of paths leaves infinitely many integers uncovered, compactness produces a computable obstruction. Nevertheless we can keep \emph{all} paths almost disjoint if we specify in advance an effectively closed class $\mathcal F\subseteq\Cantor$ consisting of finite sets and take tests from $\mathcal F$. Closedness refers to the characteristic functions, so no sequence in $\mathcal F$ can converge to an infinite set.
+
+For example, for any computable $f:\Nat\to\Nat\setminus\{0\}$ we can take
+\[
+   \mathcal F_f=\{\varnothing\}\cup
+    \{s\subseteq\Nat: 0<|s|<\infty,\ |s|\le f(\min s)\}.
+\]
+A violation is witnessed as soon as we see more than $f(\min s)$ points. The general case goes further. Include all sets of size at most one, and allow a set with second element $b$ to have up to $b+1$ elements. This is again effectively closed and contains only finite sets, yet there is no bound on size in terms of the first element.
+
+\begin{theorem}\label{positive85}
+For every effectively closed class $\mathcal F$ of finite subsets of $\Nat$ there is a primitive recursive binary tree $T$ with the following properties.
+\begin{enumerate}
+\item The whole path set $P=[T]$ is an almost disjoint family of infinite sets. Its computable trace $\mathcal A$ is infinite, is MAD relative to $\Rec$ and consists exactly of the isolated paths.
+\item Every uniformly c.e.\ sequence $(\mathcal H_j)$ of positive families for $\mathcal I(\mathcal A)$ with $\mathcal H_j\subseteq\mathcal F$ for all $j$ is captured by infinitely many members of $\mathcal A$.
+\item The noncomputable path degrees can be taken to be exactly the degrees containing a Martin-Löf random, or exactly the PA degrees.
+\end{enumerate}
+\end{theorem}
+
+In Theorem~\ref{positive85} we always enlarge $\mathcal F$ to include the empty set and all singletons. In both theorems the singleton case then gives maximality. For an infinite c.e.\ set $W$, either a finite union of trace members meets $W$ infinitely often, or the singletons of $W$ form a positive family. In the latter case take the constant sequence of this family. In both constructions every sequence of computable paths with infinite range computes $0''$, and $0''$ suffices to list the whole trace. We prove this in Section~\ref{list85}, taking a sequence as an oracle for its array of bits.
+
+\Needspace{10\baselineskip}
+\begin{theorem}\label{converse85}
+Let $T$ be a computable binary tree with nonempty path set $P$ such that no finite union of paths is cofinite. There exist a computable positive integer bound $g$ and a computable family $\mathcal H\subseteq\mathcal F_g$ positive for $\mathcal I(P)$ such that each $B\in\mathcal I(P)$ contains only finitely many members of $\mathcal H$.
+
+If $P$ is an infinite almost disjoint family of infinite sets, the hypothesis holds automatically. In that case $\mathcal H$ can be a sequence of successive blocks ($\max s_n<\min s_{n+1}$), with $\sum_{x\in\bigcup\mathcal H}v(x)<1$ for any given positive computable rational sequence $v(x)\to0$.
+\end{theorem}
+
+Consequently there is no single almost disjoint path class as in Theorem~\ref{positive85} that works for every computable $f$. This failure already occurs for a constant sequence of computable families. In contrast, Theorem~\ref{unbounded85} works without any bound. Two paths are the least possible size of a cover modulo finite sets in that theorem.
+
+\section{A computable obstruction}\label{neg85}
+
+We prove Theorem~\ref{converse85}. Fix $k\ge1$. Call a finite set \emph{hard for $k$} if no $k$ paths cover it. We want a finite collection of tests far out satisfying two requirements:
+\begin{enumerate}
+\item every test is hard for $k$,
+\item for every $k$ paths some test is disjoint from their union.
+\end{enumerate}
+Both requirements have finite certificates. For a proposed collection and a level $l$ past its maximum, make the two checks with arbitrary $k$ nodes of $T$ at level $l$ in place of paths. Identify nodes with their sets of ones and allow repetitions. The collection works precisely if some level passes both checks. Otherwise the finite product tree has violations at arbitrarily large levels, and finite branching yields a violating tuple of paths. This argument allows dead ends in $T$.
+
+\subsection{Without a finite cover}
+
+Fix a cutoff. No $2k$ paths cover the entire tail. By compactness of $P^{2k}$, a finite set $S$ above the cutoff already has no such cover: covering a specified point is a clopen condition on tuples. Take all remainders
+\[
+           S\setminus(X_1\cup\cdots\cup X_k),\qquad X_1,\ldots,X_k\in P .
+\]
+There are only finitely many different remainders. None is covered by $k$ paths, since together with the removed paths these would cover $S$. The second requirement holds by construction. Hence the effective search over finite collections and levels succeeds, even though we do not know which nodes extend to paths.
+
+\subsection{Successive blocks for an almost disjoint class}
+
+The remainders may overlap. To separate the tests we use almost disjointness twice. Choose $k+1$ disjoint groups of $k+1$ distinct paths each. For a fixed group and an arbitrary cutoff, take an infinite subset of each path above the cutoff. Their union cannot be covered by $k$ paths: a member of the group omitted from the cover meets that cover in only finitely many points. As before, compactness gives a finite subset hard for $k$. The infinite subsets can be taken to have arbitrarily small total $v$-weight since $v(x)\to0$.
+
+Cycle through the groups infinitely often, choosing at step $r\ge1$ such a finite set strictly beyond all previous choices, of weight below $2^{-k-r}$. Given any $k$ paths, at least one group contains none of them. Their union then meets the union of that group's paths in only finitely many positions. So they miss a whole test, in fact all sufficiently late tests from that group. Missing a particular finite test is open in $P^k$. Compactness now gives a finite initial segment of the sequence satisfying the second requirement. Every member is hard for $k$ and their total weight is below $2^{-k}$. This is an existence argument only. The search at finite levels above finds such a finite sequence effectively, including the order and rational weight checks.
+
+\subsection{Passing to the ideal}
+
+For $k=1,2,\ldots$ find a collection as above strictly beyond the support of the previous collections. In the almost disjoint case use the successive-block construction. The resulting family $\mathcal H$ is computable, since the finite supports increase strictly. Given a finite union of paths and a finite error set, choose a stage past the errors with $k$ at least the number of paths. The second requirement gives a test missing the union and the errors. The first shows that no test from this or any later stage is contained in their union. Thus $\mathcal H$ is positive for $\mathcal I(P)$ and each member of the ideal contains only finitely many tests. Both conclusions persist for the smaller ideal generated by the trace.
+
+The total weight in the almost disjoint case is below one. A computable bound is
+\[
+        g(n)=\max\bigl(\{1\}\cup\{|s|:s\in\mathcal H,\ \min s\le n\}\bigr),
+\]
+since the search stops once a stage starts above $n$. In the almost disjoint case, the family consisting of the successive blocks and the empty set is itself effectively closed. Indeed once a first point of a proposed nonempty member is given there is at most one candidate block, and it can be found or ruled out effectively.
+
+\section{Unrestricted tests on the trace}\label{unrest85}
+
+We prove Theorem~\ref{unbounded85}. The model example is a family of tests consisting of pairs $\{2x,2x+1\}$. Splitting each pair between two complementary sets can meet every pair on both sides without ever containing one. This is why a construction designed just to meet infinite sets, such as that in Sections~\ref{rows85}--\ref{degrees}, needs a new idea for finite tests. We reserve a column for a complementary pair of paths, but put whole tests \emph{outside} that column into just one of the two paths. Covering the column by the pair is what lets us insist that the tests avoid it.
+
+\subsection{Finite records and clocks}\label{records85}
+
+List all uniformly c.e.\ sequences $(\mathcal W_{e,j})_{j\in\Nat}$ of families of nonempty finite sets, with each sequence occurring for infinitely many $e$. Use a computable schedule $j(n)$ visiting each $j$ infinitely often, for instance the exponent of $2$ in $n+1$. The $n$th successful search at index $e$, counting from zero, will choose a set from $\mathcal W_{e,j(n)}$.
+
+To choose a test disjoint from earlier paths, we want indices for the characteristic functions of those paths. Whether an earlier search will ever succeed again may be undecidable. We put every possible finite record of the answers on the tree. A clock distinguishes the correct records.
+
+For every record $h=(h_0,\ldots,h_{e-1})$ of length $e$ with entries in $\Nat\cup\{\infty\}$, including the empty record for $e=0$, we define an enumerator $\Gamma_{e,h}$. A success is a stage at which the enumerator issues one finite test. The record predicts the number of successes of each earlier search. More precisely, $h$ is correct if
+\begin{equation}\label{truth85}
+ \text{for every }i<e,\quad
+    \Gamma_{i,h\res i}\text{ succeeds exactly } h_i\text{ times}.
+\end{equation}
+The definition uses only searches already specified at shorter lengths. It is uniformly $\Pi^0_2$. A finite prediction $d$ requires at least $d$ successes and forbids $d+1$ successes. For an infinite prediction we ask to see arbitrarily many. Write \eqref{truth85} as $\forall u\,\exists v\,B(h,u,v)$ with $B$ computable and put
+\[
+ c_h(k)=\max\{r\le k:(\forall u<r)(\exists v\le k)\ B(h,u,v)\}.
+\]
+This nondecreasing clock is unbounded precisely for a correct record. There is a unique correct record at each length: append to the preceding one the actual number of successes.
+
+\subsection{Labels outside a closed class}\label{exit85}
+
+Start with any special effectively closed class $K$ and take
+\[
+  P_*=\{Z\oplus D: Z\in K,\ D\in\Cantor\}
+          \ \cup\ \{\overline{Z\oplus D}:Z\in K,\ D\in\Cantor\},
+\]
+where $\oplus$ interleaves bits and the bar denotes complementation. Fix computable trees for $K$ and $P_*$. The minimal strings outside the tree for $P_*$ form a computable prefix-free set. There are infinitely many, since otherwise $P_*$ would be nonempty and clopen and would contain a computable point. Index these strings in length-lexicographic order by pairs $(t,b)$ of nonempty records and bits, using a computable bijection with computable inverse. Write $\tau_{t,b}$ for the corresponding first exit and $a_t=\max_b|\tau_{t,b}|$.
+
+Here and in the second construction we keep the starting class and prescribe effectively closed conditions uniformly inside the exit cylinders. This gives an effectively closed class: every point outside the starting class has a first exit, so the complement is the union of the relative complements inside those cylinders. It also gives a primitive recursive tree. Reject a string of length $s$ if an excluded prefix has been printed within $s$ steps of a fixed enumeration. The test is prefix closed and preserves exactly the desired paths.
+
+\subsection{Complementary columns}
+
+Partition $\Nat$ computably into infinite columns $C_i$, and let $\rho(x)$ denote the column of $x$. At label $(t,b)$ with $|t|=e+1$, start the path with $\tau_{t,b}$, followed by zeros through position $a_t$. List the points of $C_e$ above $a_t$ in successive pairs indexed by $k\ge1$. A bit $\alpha(k)$ chooses the first or second point of pair $k$ on side $0$, and the opposite point on side $1$.
+
+Divide the positive integers $k$ into consecutive intervals of constancy of $c_t$. Within each interval require the successive bits $\alpha(k)$, starting anew at its left endpoint, to form a word in the tree for $K$ at every finite length. At the end of a completed interval require the word to be the lexicographically first node of its length. All these tests concern finite data. A correct record has only finite intervals, so the bits are unique and computable: wait for the end of an interval and then choose its word. An incorrect record has an infinite last interval. Its bits give a member of $K$ by reading one position per bit, up to a fixed complementation. In particular no path at that record is computable.
+
+\subsection{The search and the remaining positions}
+
+We specify $\Gamma_{e,h}$ by induction on $e$. At each earlier length $i+1$ we already have two partial procedures for deciding the paths at $h\res(i+1)$. Let $t^*=h^\frown(\infty)$. After $n$ successes wait until $c_h(k)\ge n+1$ for some $k$. Search in parallel through $\mathcal W_{e,j(n)}$ for a set $s$ such that
+\begin{enumerate}
+\item $\min s$ exceeds $a_{t^*}$ and every previously issued position,
+\item $\rho(x)>e+n$ for each $x\in s$, and
+\item both earlier procedures at every $i<e$ return zero at all points of $s$.
+\end{enumerate}
+At the first successful verification issue one such set, with a fixed tie rule, and start the next search. The bound in the first condition is fixed while waiting.
+
+For $t=h^\frown(d)$, leave all positions past $a_t$ outside $C_e$ empty except in the case $b=0$, $d=\infty$. In that case allow a set $U$ of additional positions above $a_t$ in columns higher than $e$. At each success of $\Gamma_{e,h}$ with output $s$, require $U$ to agree through $\max s$ with the cumulative output. These are enumerable finite conditions. The actual output always supplies a solution. Infinitely many successes determine $U$ completely. With a finite prediction we discard all output, even if the prediction is correct.
+
+This specifies the two partial procedures for each $t$. Use the prefix and column rule, waiting for the relevant clock interval to end. To decide $U$ when it is present, wait until the greatest issued position reaches or passes the input, and then consult the cumulative output. The indices are obtained effectively by induction on length. The search uses the fixed number $a_{t^*}$ and earlier procedures, never a procedure for its own path.
+
+\subsection{Verification}
+
+At the correct record of length $e+1$ both procedures are total. Indeed the intervals all end, and a prediction of infinity is accompanied by infinitely many successes. The two exit cylinders each contain exactly one path, say $X_e^0$ and $X_e^1$. These are the only computable paths at this length. They are isolated. Every isolated member of an effectively closed class is computable, since from an isolating prefix one can search at each split for a finite level witnessing the death of one side. Thus the trace is exactly the set of isolated points.
+
+The two paths split the tail of $C_e$, and only the first takes any extra positions beyond the prefix. For $i<e$, the positions selected by the later search avoid the earlier paths. The earlier search has only finitely many successes that can use $C_e$, by the increasing column bound. This proves almost disjointness of the trace. Moreover each whole column belongs to its ideal.
+
+Suppose every family at index $e$ is positive for this ideal. With the correct history, after $n$ successes the clock condition is eventually met. The union of the earlier paths, the first $e+n+1$ columns and a finite initial segment covering the cutoff belongs to the ideal. A test in $\mathcal W_{e,j(n)}$ misses that union. All the earlier computations on it converge. The search therefore succeeds again. Its correct final prediction is $\infty$, and $X_e^0$ contains the entire output. The schedule gives disjoint witnesses for the whole sequence. Repeated indices give infinitely many such paths. Notice that the column argument works even if the last prediction were finite: the two actual paths cover the column in either case.
+
+Every noncomputable path computes a member of $K$ by the column rule or by membership in $P_*$. Every degree in $\mathcal U(K)$ occurs already in $P_*$ by taking $D$ of the desired degree. Two complementary members of $P_*$ cover $\Nat$. One path could cover it modulo finitely many points only by being cofinite, hence computable, contrary to almost disjointness of the infinite trace. The assertion on listings will be proved for both constructions in Section~\ref{list85}.
+
+\section{Finite sets and charges on descriptions}\label{mass85}
+
+We turn to Theorem~\ref{positive85}. A complementary pair covering almost all of a column leaves no room for a third path with infinitely many points in that column. In particular the complementary paths in $P_*$ cannot be retained. We must keep the paths at incorrect records almost disjoint both from each other and from all present and future selections.
+
+We use a marker at each level to record a prefix of a real. The markers and the tests compete for the same positions. We assign a cost to positions so that far out, even the largest permissible test costs very little. We can then select tests with summable total cost while retaining enough positions to encode every possible real.
+
+\subsection{Making the tests decidable}
+
+Let $\mathcal F$ be as in Theorem~\ref{positive85}, enlarged by the empty set and the singletons. We must be able to recognize a permissible test when we see it. Even on a finite set, membership in an effectively closed class may be undecidable. Use a computable tree for $\mathcal F$ and let $\mathcal G$ consist of the empty set and all nonempty finite $s$ for which some node of length $1+\max s$ has ones at all positions in $s$. This enlargement contains $\mathcal F$, is hereditary under subsets, and is decidable on finite sets.
+
+Moreover $\mathcal G$ is compact. If every finite initial part of an infinite set belonged to $\mathcal G$, the tree would have nodes of arbitrarily great length containing all the required ones up to their lengths. Finite branching would give a path containing that infinite set, contrary to the hypothesis on $\mathcal F$. A finite set outside $\mathcal G$ is excluded by its own finitely many ones, by heredity. Thus no other limit points arise.
+
+\subsection{A charge for every position}
+
+\begin{lemma}\label{weight85}
+There are computable positive rational weights $w(x)$ with divergent sum such that
+\[
+ \sup\{w(s):s\in\mathcal G,\ s\ne\varnothing,\ \min s\ge m\}\longrightarrow 0 ,
+ \qquad w(s)=\sum_{x\in s} w(x).
+\]
+The convergence has a computable modulus.
+\end{lemma}
+
+\begin{proof}
+We use the convex means form of Pták's lemma \cite{ptak,hr}. On every tail of $\Nat$, for every rational $\epsilon>0$, there is a finitely supported rational probability $\mu$ with $\sup_{s\in\mathcal G}\mu(s)<\epsilon$. Here is the argument for this case. In $C(\mathcal G)$ the functions $p_x(s)=\mathbf 1_{\{x\in s\}}$ converge pointwise to zero because every $s$ is finite. They are bounded by one, so integration against any finite signed measure tends to zero. By the representation of the dual of $C(\mathcal G)$ they converge weakly to zero. The norm closure of the convex hull of any tail contains zero by separation. A finite convex combination of norm below $\epsilon$ gives the desired probability after a sufficiently small rational perturbation.
+
+Search for such probabilities $\mu_j$, $j\ge1$, with successive supports and $\epsilon=2^{-j}$. The search is effective: for a given finite support it suffices to check all its subsets belonging to $\mathcal G$, by heredity. Set
+\[
+                    w(x)=2^{-x-1}+\sum_{j\ge1}\mu_j(\{x\}).
+\]
+The weights have infinite sum. To compute $w(x)$ stop as soon as a support starts beyond $x$. For $s\in\mathcal G$ starting past the first $J$ supports we have $w(s)\le 2^{-\min s}+2^{-J}$. This gives the modulus.
+\end{proof}
+
+For the size bounds of Section~1 there is also an elementary choice of weights. Partition $\Nat$ into successive intervals $I_j$ of nondecreasing lengths $d_j$ with $d_1=1$ and $d_{j+1}\ge\max_{x\in I_j} f(x)$. Give each point of $I_j$ weight $1/(j d_j)$. The sum on $I_j$ is $1/j$. If $\min s\in I_j$ and $|s|\le f(\min s)$, that interval contributes at most $1/j$ and the rest at most $1/(j+1)$. In this case one may replace $f$ by its running maximum to get a decidable hereditary class directly.
+
+\subsection{Codes for the markers}
+
+Fix a positive effectively closed class $Q$ consisting of Martin-Löf random reals, of measure at least $1/2$, by taking the complement of a component of a universal test. Use a computable tree for $Q$ and denote its level of length $m$ by $Q_m$. For an additional parameter we allow any nonempty effectively closed class $L$, with computable tree levels $L_m$. For the random-degree option in Theorem~\ref{positive85} take $L$ to be the singleton consisting of the zero real.
+
+For every label $p\in\Nat$, level $k\ge1$ and two strings $\sigma,\eta$ of length $k$, allocate a finite group of positions larger than $k$. All groups are pairwise disjoint. A position $x$ in a group carries a word $u(x)$ of length at least $k$. In each group the words form a complete prefix code and satisfy
+\begin{equation}\label{charge85}
+                         2^{-|u(x)|}\le w(x).
+\end{equation}
+Thus in every group and for every infinite binary word $R$ there is exactly one position $x$ with $u(x)$ a prefix of $R$.
+
+Here is a computable allocation. Process the groups in a computable list, always using fresh successive positions past the previous group and past $k$. At $x$ take the largest power of two at most $\min(w(x),2^{-k})$. The available sum diverges, even after rounding down, so a finite interval suffices to reach one. Sort the resulting dyadic sizes from large to small and take a sublist summing to one. As long as the remaining amount is positive it is an integer multiple of the current size, so the greedy rule works. Place the corresponding dyadic intervals consecutively in $[0,1)$ in decreasing order of size. Their addresses give the code. Discarded positions carry no word. Whether a position was used, and its group and word if so, are computable.
+
+For a fixed label $p$, a set $X$ records a word $R$ and a parameter $Y$ at level $k$ by including the position in the group
+\begin{equation}\label{group85}
+                 (p,k,X\res k,Y\res k)
+\end{equation}
+whose word is a prefix of $R$. Call this position the marker. The first $k$ bits of $X$ are available before the marker is chosen, because every position at level $k$ or higher exceeds $k$. An important consequence of recording $X$ itself is that two distinct sets have different markers at every sufficiently large level, even when the two words and the two parameters agree.
+
+We use \eqref{charge85} in two ways. First, if $U$ is c.e.\ with $\sum_{x\in U}w(x)<\infty$, a Martin-Löf random $R$ has only finitely many prefixes $u(x)$ with $x\in U$ carrying a word, counting occurrences. This is the Solovay test argument. Indeed the open set where more than $2^{n+c}$ of these cylinders overlap has measure at most $2^{-n}$ for a suitable fixed integer $c$, by integrating the multiplicity. Second, if the weight of a finite set of positions is less than $1/2$, there is a word at level $m$ of the tree for $Q$ avoiding all of their coded cylinders whenever $m$ is at least their maximum code length. This follows by counting the strings at level $m$. The second application only needs finite information and will be used while a computation is still making progress.
+
+\section{Closed conditions for waiting computations}\label{waiting85}
+
+\subsection{Labels and finite prefixes}
+
+Use label $0$ for a closed family $P_0$. Its members consist exactly of the markers \eqref{group85} at all $k\ge1$ for a fixed pair $R\in Q$, $Y\in L$. The rule is a recursion on $k$ and gives a unique set for each such pair. Conversely a set in $P_0$ computes both words by reading its markers. In particular $P_0$ has no computable member.
+
+These are effectively closed conditions. One can impose the marker equalities with $R,Y$ as extra coordinates, then project them out. Here we use effective compactness in the following form. For a closed relation given by enumerable exclusions in a product of finitely many Cantor spaces, disjointness of a cylinder in the first coordinate from the projection is witnessed by a finite cover of the corresponding product cylinder by exclusions. Such witnesses can be searched for effectively. A sequence of choices from uniformly computable finite lists can also be included by binary coding.
+
+Fix a computable binary tree with paths $P_0$. The minimal strings outside this tree form a computable prefix-free set. There are infinitely many, since otherwise $P_0$ would be nonempty and clopen and would contain a computable point. List them in length-lexicographic order and use their cylinders for the positive labels $p$. The word for label $p$ will be denoted by $\tau_p$. In that cylinder $X$ starts with $\tau_p$. Beyond the prefix, $X$ consists of a set $U$ of selected positions, together with one marker of label $p$ at each $k>|\tau_p|$. The selected positions lie outside the prefix. Overlap with one's own markers is allowed.
+
+\subsection{An enumeration that may stop}
+
+The input for a label includes a computable enumerator $\Gamma$. At a successful stage it issues one nonempty finite set $s$ satisfying
+\begin{equation}\label{success85}
+       s\in\mathcal G,\qquad
+       \min s>\max\{|\tau_p|,\text{previous entries and previous issue stages}\}.
+\end{equation}
+There is no bound on the current issue stage in terms of the positions issued. Let $D_y$ be the set issued through stage $y$ and $D=\bigcup_y D_y$. Impose $D\subseteq U$ and, for each $y$, the finite test
+\begin{equation}\label{backlog85}
+               E_y=(U\cap [0,y])\setminus D_y\ \in\ \mathcal G.
+\end{equation}
+
+
+The choice $U=D$ always passes. At most one set issued after stage $y$ has any point at most $y$, by \eqref{success85}. Any part of that set belongs to $\mathcal G$ by heredity. At every successful stage with output $s$ we also require equality of $U$ and the cumulative output through position $\max s$. This is a finite condition imposed without testing for infinitude. It makes $U=D$ when the outputs continue forever. If they stop, $E_y$ converges to $U\setminus D$ in Cantor space. Compactness of $\mathcal G$ forces the limit to be finite. Since $D$ is then finite, so is $U$. In some labels we prescribe $U=\varnothing$ instead of using an enumerator.
+
+\subsection{The clock for the markers}
+
+The other inputs for a label are a computable nondecreasing integer clock $c(k)$ and finitely many partial procedures for deciding earlier selected sets. Divide $k>|\tau_p|$ into consecutive intervals by starting a new interval at every strict increase of the clock. Within each interval the markers must be given by one common pair of words. To specify the rule precisely, let $m(k)$ be the greater of $k$ and the maximum code length for this label at all active levels through $k$, over all groups at these levels. For each level take a word in $Q_{m(k)}$ and one in $L_k$, requiring coherence under extension within the interval. These finite words suffice to determine the marker by \eqref{group85}. An infinite last interval therefore records a pair $R\in Q$, $Y\in L$.
+
+At the end $b$ of a completed interval $[a,b]$, run the previous decision procedures on the finite list of all positions in the groups of this label at those levels. If they all return, insist on the lexicographically first word in $Q_{m(b)}$ avoiding the cylinders of all positions reported present by any of them. If no such word exists use the first word of $Q_{m(b)}$. For the second word take the first node of $L_b$. These choices concern all groups at those levels, so they are independent of the as yet unknown bits of $X$. Truncation gives the words at earlier levels in the interval. Imposing this rule only upon convergence is effectively closed. If some computation fails to return, the coherence and tree conditions still apply.
+
+Suppose the clock is unbounded, the previous procedures decide finitely many computable sets of finite $w$-weight and $U$ is fixed and computable. Every interval ends, and its end and canonical choices can be found effectively. The resulting set $X$ is unique and computable. To decide a position $z$ it suffices to compute the markers at levels $k<z$ in increasing order. The dependence on $X\res k$ in \eqref{group85} is therefore well founded. In all sufficiently late intervals the reported positions have total weight below $1/2$, since they lie above $a$ and the union of the preceding sets has finite weight. By \eqref{charge85} the first choice succeeds. Only finitely many markers can belong to the earlier selected sets.
+
+Suppose instead that the clock is bounded and $U$ is finite. The finitely many earlier intervals give finite data. On the last interval the path has Turing degree precisely that of $R\oplus Y$. To recover the two reals one may fix the start of this interval and a bound for the finitely many exceptions. Each later level then has exactly one occupied position among the groups of this label at that level. Its code gives at least $k$ bits of $R$, and its group gives $Y\res k$. In the reverse direction use the finite data and \eqref{group85}. Such a path is noncomputable, and its markers meet every computably enumerable set of finite $w$-weight in only finitely many points by the Solovay test argument.
+
+\section{Selecting the computable paths}\label{selection85}
+
+
+Use the same arrays, schedule, finite records and clocks as in Section~\ref{records85}, with the new searches below. Assign the nonempty finite records bijectively and computably to the positive labels, writing $\tau_t$ for the corresponding first exit. Each record now has just one cylinder.
+
+\subsection{The search}
+
+For each $i<e$ we will already have partial procedures for the selected positions and the entire path at $h\res(i+1)$. Only the entire-path procedures are consulted in the search. The selected-position procedures will be used when an interval of the clock ends.
+
+After $n$ successes, starting with $n=0$, wait for $c_h(k)\ge n+1$ at some $k$. Put $t^*=h^\frown(\infty)$. Search in parallel through $\mathcal W_{e,j(n)}$ for a set $s$ satisfying the following conditions:
+\begin{enumerate}
+\item $s\in\mathcal G$ and $w(s)<2^{-n-2}$.
+\item $\min s$ exceeds $|\tau_{t^*}|$, all previously issued positions and all previous issue stages of this search.
+\item Every earlier entire-path procedure returns zero at every position of $s$.
+\end{enumerate}
+At the first successful verification issue one such $s$, with a fixed tie rule, and start the next search. Stages here are local simulation stages of this enumerator, with at most one issue at a stage. The bound in the second condition is fixed while waiting. In particular a late enumeration of an otherwise suitable set does not disqualify it. The stage of an issue enters only the \emph{next} bound. An incorrect $h$ permits at most finitely many successes.
+
+We can now specify the conditions in the cylinder of each $t=h^\frown(d)$. Use $c_t$, which tests the extended record, for its marker clock. Use the earlier selected-position procedures at $h\res(i+1)$ for the rule at the ends of intervals. If $d$ is finite impose $U=\varnothing$. For $d=\infty$ use $\Gamma_{e,h}$ for the enumeration in Section~\ref{waiting85}. This is the only label over $h$ that uses its output, explaining the choice of $t^*$ above.
+
+Complete the induction by supplying the two partial procedures for $t$. The first returns zero everywhere if $d$ is finite. Otherwise, on input $z$ it waits for the maximum issued position to reach or pass $z$ and answers from the cumulative output. The second uses the first to compute $U$, waits for the ends of the required clock intervals, runs the earlier selected-position procedures there, and computes the path by the marker rule. These instructions specify indices effectively by induction on length. In particular $\Gamma_{e,h}$ uses the length of the fixed exit $\tau_{t^*}$, never a procedure for its own path.
+
+\subsection{Correct and incorrect records}
+
+At each positive length there is exactly one correct record. Append to the unique correct record $h$ the actual number of successes of $\Gamma_{e,h}$. Induction shows that both procedures of the resulting record are total and decide the indicated sets. Indeed $U$ is either empty or determined by infinitely many successes. Its weight is at most $\sum_{n\ge0}2^{-n-2}=1/2$. The clock is unbounded and the earlier procedures are total. Section~\ref{waiting85} now gives a unique computable path in this cylinder. Denote it by $X_e$.
+
+In an incorrect record $t=h^\frown(d)$ the clock $c_t$ is bounded. The selected positions are finite. This is immediate for finite $d$. If $d=\infty$, either $h$ is incorrect, in which case the search is stopped by $c_h$, or its actual number of successes is finite. In both cases \eqref{backlog85} applies. The infinite last interval therefore makes every path in the cylinder noncomputable. There is at least one path: choose $U$ empty or equal to the actual output as prescribed, obey any canonical choices required on the finitely many completed intervals, and use a pair in $Q\times L$ on the last one.
+
+Let $P$ be the union of $P_0$ and the classes specified in the exit cylinders. Its complement is the union of the relative complements in these cylinders, since every point outside $P_0$ has a first exit. The exclusions are uniformly enumerable. Hence $P$ is effectively closed. For a primitive recursive tree, reject a string of length $s$ if an excluded prefix has been printed within $s$ steps of a fixed enumeration. This is prefix closed and has path set $P$.
+
+Every member has infinitely many markers. The paths $X_e$ are isolated, since their respective exit cylinders contain no other path. Every isolated point of an effectively closed class is computable: starting from an isolating prefix, search at each split for a finite level witnessing the death of one side. Thus the isolated points are exactly the computable trace.
+
+To see almost disjointness, discard the finitely many initial positions in two distinct paths. Marker sets have finite intersection by \eqref{group85}. Each path outside the computable trace has at most finitely many selected positions, and its markers meet each computable path's selected set only finitely often by \eqref{charge85} and the Solovay test. For $i<e$, all positions selected in $X_e$ avoid $X_i$ by the search itself. The markers in $X_e$ avoid the selected positions in $X_i$ from some interval on by the rule for completed intervals. This accounts for all intersections.
+
+\subsection{Capturing tests}
+
+Put $\mathcal A=\{X_e:e\in\Nat\}$. Suppose every $\mathcal W_{e,j}$ is positive for $\mathcal I(\mathcal A)$ and consists of tests from $\mathcal F$. Take the correct history $h$ of length $e$. Once $n$ sets have been issued, the waiting condition on $c_h$ is eventually met. By Lemma~\ref{weight85}, beyond a finite cutoff the weight requirement holds for every test in $\mathcal G$. Increase the cutoff to include the bound in the second search condition. Positivity supplies a set beyond this cutoff disjoint from $X_0\cup\cdots\cup X_{e-1}$. All corresponding computations converge. Thus the search always succeeds again. The correct last entry is $\infty$, so the entire output is contained in $X_e$. The schedule and the increasing cutoffs give the stated disjoint selections. Repeated indices give infinitely many witnesses.
+
+The singleton argument of Section~1 gives maximality. This proves the first two parts of Theorem~\ref{positive85}.
+
+\subsection{Degrees of paths and listings}\label{list85}
+
+The noncomputable degrees realized are precisely
+\begin{equation}\label{spec85}
+      \{\deg_T(R\oplus Y):R\in Q,\ Y\in L\}.
+\end{equation}
+All of them occur in $P_0$. The last interval argument gives the reverse inclusion. For $L$ a computable singleton, this yields exactly the degrees containing a Martin-Löf random. Indeed every Martin-Löf random has a tail in $Q$ by Kučera's theorem \cite{kucera}. To see this directly, decompose the complement of $Q$ into disjoint cylinders given by a c.e.\ prefix-free set of nonempty strings. Concatenations of $n$ such strings cover a set of measure at most $2^{-n}$. A real with no tail in $Q$ lies in all these open sets.
+
+For PA degrees take $L$ to consist of joins of a binary diagonally noncomputable function and an arbitrary real. Every degree in \eqref{spec85} is PA. Conversely a PA oracle computes a member of each nonempty effectively closed class, in particular a member of $Q$ and a binary diagonally noncomputable function \cite{hs}. Put the oracle itself on the arbitrary track to realize its exact degree.
+
+We finish with the assertion about listings in both constructions. The oracle $0''$ can find the correct record at each length by \eqref{truth85} and hence list the trace by its characteristic functions. In the other direction let $V_i$ run through the c.e.\ sets. Uniformly in $i$ find an index $e(i)$ for the sequence whose $j$th family contains all singletons if $|V_i|\ge j+1$ and is empty otherwise. The family of all singletons is positive since an infinite almost disjoint family has no finite subfamily with cofinite union. Consequently the correct record of length $e(i)+1$ ends in $\infty$ exactly when $V_i$ is infinite. If $V_i$ is finite the schedule eventually asks for an empty family.
+
+Given any sequence of trace members with infinite range, find the first exit of each successive real and read its record. Stop at one of length at least $e(i)+1$. Its prefix of that length is correct, and only finitely many trace members have shorter records. This decides the $\Pi^0_2$-complete infinitude problem. For completeness, a predicate $\forall u\,\exists v\,B(i,u,v)$ reduces to infinitude by enumerating a new element at each increase of the corresponding clock. Thus every listing computes $0''$. Conversely for any oracle computing $0''$, list all paths with each correct record as one block. For $i=0,1,\ldots$, order the two blocks of lengths $2i+1$ and $2i+2$ according to bit $i$ of the oracle, using side order inside each block if there are two paths. Reading the records recovers the oracle. Thus every degree at or above $0''$ is realized by a repetition-free listing.
+
+\section{Rows with a reserved column}\label{rows85}
+
+We close with the promised direct proof of Theorems~\ref{main} and~\ref{general}. This version of the construction needs no predictions of how many times a search succeeds. We record evidence for a positive answer to each separate membership question. The positions recording such evidence must themselves belong to the sets whose intersections we control.
 
 Lempp, Miller, Nies and Soskova \cite[Theorem~5.1]{lmns} constructed a uniformly c.e.\ family of individually computable sets that is MAD relative to $\Rec$, with additional control on the degree of the enumeration. We give a direct construction for the present purpose. We need a supply of positions that are guaranteed to belong to each row. We arrange these positions in advance, and use a single threshold both to keep successive choices sparse and to limit collisions between rows.
 
@@ -180,12 +465,11 @@ For Theorem~\ref{main}, let $U$ contain a word $\sigma$ of length $s$ just when 
 
 \subsection{Formal verification}
 
-The \href{https://github.com/GhoulRabbit/computable-mad-tree/tree/v2/lean}{Lean sources and build record} prove the binary diagonal construction from program codes. The declaration \texttt{TreeMAD.McDonaldNies} gives the computable-tree assertion. The declaration \texttt{TreeMAD.strong\_tree} gives maximality for \texttt{REPred} test sets, single-query extraction of a binary diagonally noncomputable function and a four-track coding path for every such function and every data sequence. The tree carries both a primitive recursiveness proof for its test on binary lists and a proof of prefix closure. The translation of these reductions into the terminology of PA degrees and the extension to arbitrary $K$ in Theorem~\ref{general} are proved here in prose.
+The \href{https://github.com/GhoulRabbit/computable-mad-tree/tree/v3.0/lean}{Lean sources and build record} prove the binary diagonal construction from program codes. The declaration \texttt{TreeMAD.McDonaldNies} gives the computable-tree assertion. The declaration \texttt{TreeMAD.strong\_tree} gives maximality for \texttt{REPred} test sets, single-query extraction of a binary diagonally noncomputable function and a four-track coding path for every such function and every data sequence. The tree carries both a primitive recursiveness proof for its test on binary lists and a proof of prefix closure. The translation of these reductions into the terminology of PA degrees and the extension to arbitrary $K$ in Theorem~\ref{general} are proved here in prose. The finite-test results of Theorems~\ref{unbounded85}--\ref{converse85} and the assertions about listings are separate mathematical proofs.
 
+\Needspace{9\baselineskip}
 \section*{Acknowledgment}
-I chose computability theory as a research direction and asked that the construction address a question in the literature. I specified the scope of the revision and requested a check of the main assertion from its definitions. Astra (OpenAI) developed the two-selector argument and the degree analysis. For this revision Astra devised the reserved-column construction, the four-track presentation and the extension to general special classes, wrote the Lean proofs, ran the checks and prepared the revised text.
-
-
+I chose computability theory as a research direction, asked for a problem in the literature and requested a proof check from the definitions. Astra (OpenAI) developed the two-selector argument and the degree analysis. For the second version Astra devised the reserved-column construction, the four-track presentation and the extension to general special classes, wrote the Lean proofs and ran the checks. I encouraged returning to the restrictions left by the earlier proofs. For this version Astra developed the two finite-test constructions, the compactness obstruction and the analysis of listings, checked the arguments and wrote the revised manuscript.
 
 \begin{thebibliography}{9}\raggedright
 \bibitem{mcdonald} L. McDonald, \emph{Maximal eventually different families of
@@ -200,6 +484,11 @@ Maximal towers and ultrafilter bases in computability theory,
 \emph{J. Symbolic Logic} \textbf{88} (2023), 1170--1190, Theorem~5.1.
 \href{https://doi.org/10.1017/jsl.2022.60}{doi:10.1017/jsl.2022.60}.
 \bibitem{hs} D. R. Hirschfeldt, \emph{Slicing the Truth: On the Computable and Reverse Mathematics of Combinatorial Principles}, Lecture Notes Series, Institute for Mathematical Sciences, National University of Singapore, vol.~28 (2015). \href{https://www.math.uchicago.edu/~drh/Papers/Papers/rm.pdf}{Author's manuscript}, Theorems~3.20--3.21 and the paragraph following Theorem~3.21.
+\bibitem{bghr} J. Brendle, O. Guzmán, M. Hrušák and D. Raghavan, Combinatorial properties of MAD families, \emph{Canad. J. Math.}, published online 3 December 2025.
+\href{https://doi.org/10.4153/S0008414X25101879}{doi:10.4153/S0008414X25101879}. See also \href{https://dilip-raghavan.github.io/Papers/ShelahStepransMAD-4.pdf}{the authors' manuscript}, Definition~3.1.
+\bibitem{kucera} A. Kučera, Measure, $\Pi^0_1$-classes and complete extensions of PA, in \emph{Recursion Theory Week} (Oberwolfach, 1984), Lecture Notes in Mathematics, vol.~1141, Springer, Berlin, 1985, 245--259.
+\bibitem{ptak} V. Pták, A combinatorial theorem on systems of inequalities and its application to analysis, \emph{Czechoslovak Math. J.} \textbf{9} (1959), 629--630.
+\href{https://doi.org/10.21136/CMJ.1959.100386}{doi:10.21136/CMJ.1959.100386}.
+\bibitem{hr} P. Hájek and T. Russo, \emph{An uncountable version of Pták's combinatorial lemma}, Lemmas~1.1--1.2, \href{https://arxiv.org/abs/1805.06028}{arXiv:1805.06028v2} (2020).
 \end{thebibliography}
 \end{document}
-
