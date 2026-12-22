@@ -6,13 +6,15 @@ Zirun Nie · Qiuzhen College, Tsinghua University · Version 3.1 · 2026-12-15
 
 [Article page](https://ghoulrabbit.github.io/computable-mad-tree/) · [Paper (PDF)](paper.pdf) · [TeX source](paper.tex) · [Citation file](CITATION.cff)
 
-## Can all paths be almost disjoint while the computable paths are maximally almost disjoint among computable sets?
+## Almost disjoint paths and computable maximality
+
+Can all paths be almost disjoint while the computable paths are maximally almost disjoint among computable sets?
 
 Yes. The computable paths can be exactly the isolated members of an effectively closed class (Π⁰₁ class). They meet every infinite computably enumerable set in the sense that some computable path has infinite intersection with it. The noncomputable degrees can be exactly the PA degrees or exactly the degrees of Martin-Löf random reals.
 
 [André Nies, Tianyuan Workshop Problem 2.3 (2026)](https://arxiv.org/pdf/2608.26628#page=4) · [Logan McDonald, Question 5.3 (2026)](https://arxiv.org/pdf/2607.17512#page=44)
 
-## How far can finite tests replace singleton tests?
+## Finite tests and singleton tests
 
 Call a family of nonempty finite sets positive for A if, given any finite union U of members of A and any finite set E, some test in the family is disjoint from both U and E. A path captures a sequence of such families if it contains infinitely many tests from each family, with all selected tests pairwise disjoint.
 
@@ -20,7 +22,9 @@ With almost disjointness required only on the computable trace, one tree handles
 
 In both constructions every sequence of computable paths of infinite range computes the second Turing jump. Conversely, the second jump can list the whole trace.
 
-## 可计算二叉树的全部路径能否两两几乎不交，同时使可计算路径构成无穷极大几乎不交族？
+## 可计算树上的几乎不交路径与可计算极大性
+
+可计算二叉树的全部路径能否两两几乎不交，同时使可计算路径构成无穷极大几乎不交族？
 
 可以。第 3 版的定理 1.4 让整棵树的所有路径两两几乎不交。可计算路径恰好是孤立点。给定任何无限可枚举集，总有一条可计算路径与它有无穷交。
 
@@ -35,6 +39,10 @@ The ten Lean modules from version 2 prove the binary diagonal construction in Se
 Run `python check_finite.py` with Python 3.10 or later, without optimization. The [standard-library script](check_finite.py) checks the finite cover certificates, an example with separated blocks, dyadic code allocation, the elementary weight bound, and the issue-stage cutoff. Compare the counts with [the recorded output](finite-checks.txt).
 
 PDF SHA-256: `1bba5ea7689e88c62254c75f94c8582d4c2fdf62d0ad213f19f6857c833be82c`
+
+## Acknowledgment
+
+I chose computability theory and asked for a proof check from first principles. Astra, an AI assistant from OpenAI, developed the constructions and degree calculations, wrote the manuscript, and formalized the binary case in version 2 and the first assertion of Theorem 1.5 in version 3.1.
 
 ## Citation
 
