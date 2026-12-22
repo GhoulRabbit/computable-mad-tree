@@ -34,7 +34,7 @@ The ten Lean modules from version 2 prove the binary diagonal construction in Se
 
 Run `python check_finite.py` with Python 3.10 or later, without optimization. The [standard-library script](check_finite.py) checks the finite cover certificates, an example with separated blocks, dyadic code allocation, the elementary weight bound, and the issue-stage cutoff. Compare the counts with [the recorded output](finite-checks.txt).
 
-PDF SHA-256: `8fbe5954ffc982407c8c47bac84814657184df0cc378c3caa11fd4377fa75705`
+PDF SHA-256: `1bba5ea7689e88c62254c75f94c8582d4c2fdf62d0ad213f19f6857c833be82c`
 
 ## Citation
 
